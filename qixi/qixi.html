@@ -257,6 +257,8 @@
 
 <script>
 let bgMusic = null;
+let particleAnimId = null; //保存粒子动画id，13页停止
+let lastMouseTime = 0; //鼠标移动节流
 
 const startText = document.getElementById('startText');
 const loveBox = document.getElementById('loveBox');
@@ -322,7 +324,11 @@ heart.addEventListener('touchend',e=>{
     toggleHeart();
 },{passive:false});
 
+//鼠标移动事件【增加节流，降低CPU】
 window.addEventListener('mousemove',e=>{
+    const now = Date.now();
+    if(now - lastMouseTime <120) return;
+    lastMouseTime = now;
     if(Math.random()>0.82){
         let h = document.createElement('div');
         h.className = 'mouse-heart';
@@ -332,7 +338,7 @@ window.addEventListener('mousemove',e=>{
         document.body.appendChild(h);
         setTimeout(()=>h.remove(),1000);
     }
-});
+}, {passive:true});
 
 function createFirework(x,y){
     const colors = ['#ff77aa','#ffdd77','#cc99ff','#88ddff','#ffaa77'];
@@ -387,8 +393,12 @@ class Particle{
     }
 }
 window.addEventListener('mousemove',e=>{
-    for(let i=0;i<5;i++) particles.push(new Particle(e.clientX,e.clientY));
-});
+    const now = Date.now();
+    if(now - lastMouseTime <120) return;
+    lastMouseTime = now;
+    for(let i=0;i<2;i++) particles.push(new Particle(e.clientX,e.clientY));
+},{passive:true});
+
 function animate(){
     ctx.clearRect(0,0,w,h);
     for(let i=particles.length-1;i>=0;i--){
@@ -397,7 +407,7 @@ function animate(){
         p.update();
         if(p.alpha<=0) particles.splice(i,1);
     }
-    requestAnimationFrame(animate);
+    particleAnimId = requestAnimationFrame(animate);
 }
 animate();
 
@@ -450,6 +460,8 @@ function goNext(){
         cardText.style.transform = "scale(1)";
         if(num === total - 1){
             clearInterval(autoTimer);
+            //13页，关闭粒子动画释放CPU
+            cancelAnimationFrame(particleAnimId);
         }
     },400);
 }
@@ -478,10 +490,14 @@ startText.onclick = function(){
     cardText.innerHTML = cardList[0];
     pageNum.innerText = `${num+1}/${total}`;
 
-    //仅在这里创建唯一音频实例
+    // ==========修复音频核心============
     bgMusic = new Audio("1.mp3");
     bgMusic.loop = true;
-    bgMusic.play().catch(e=>{});
+    bgMusic.preload = "auto";
+    //缓冲区就绪才播放，不要立刻play
+    bgMusic.addEventListener('canplay', ()=>{
+        bgMusic.play().catch(err=>console.log(err));
+    }, {once:true});
 
     autoTimer = setInterval(()=>{
         goNext();
