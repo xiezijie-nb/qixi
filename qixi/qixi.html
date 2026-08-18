@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>七夕 · 予你浪漫</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body{
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: #000;
+            overflow-x: hidden;
+            padding: 60px 20px 80px;
+        }
+        .bg-layer{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(-45deg, #2b1442, #40245e, #1a1c38, #48285c);
+            background-size: 400% 400%;
+            animation: bgMove 12s ease infinite;
+            z-index: -1;
+            opacity: 0.85;
+        }
+        @keyframes bgMove {
+            0%{background-position:0% 50%;}
+            50%{background-position:100% 50%;}
+            100%{background-position:0% 50%;}
+        }
+        #particles{
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .tip{
+            color: #ffffff;
+            font-size: 28px;
+            font-family: "Microsoft Yahei", sans-serif;
+            letter-spacing: 4px;
+            cursor: pointer;
+            margin-bottom: 30px;
+            text-shadow: 0 0 8px #e6a8ff, 0 0 15px #f8c8ff;
+            transition: all 0.5s ease;
+            z-index: 10;
+            position: relative;
+            text-align: center;
+        }
+        .tip:hover {
+            color: #f2c0ff;
+            transform: scale(1.08);
+            text-shadow: 0 0 12px #e6a8ff, 0 0 22px #f8c8ff;
+        }
+        .card-wrap{
+            z-index: 10;
+            position: relative;
+            max-width: 100%;
+            width: 500px;
+            height: 260px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow:hidden;
+        }
+        .card-text{
+            font-size: 22px;
+            line-height:2;
+            text-align:center;
+            background: linear-gradient(45deg,#ffc8ee,#e6b0ff,#fff8e8);
+            -webkit-background-clip: text;
+            color: transparent;
+            transition: all 1s ease;
+            opacity:1;
+            transform: scale(1);
+            width:100%;
+            padding:0 10px;
+        }
+        .page13-img{
+            max-width:100%;
+            max-height:240px;
+            border-radius:16px;
+            box-shadow:0 0 30px rgba(230,168,255,0.5);
+        }
+        .card-wrap:hover .card-text{
+            transform: scale(1.03);
+            filter: drop-shadow(0 0 10px #e6a8ff);
+        }
+        .page-num{
+            position: absolute;
+            right: 0px;
+            bottom: -30px;
+            font-size: 16px;
+            color: #fff;
+            text-shadow: 0 0 5px #000;
+            z-index: 10;
+            display: none;
+        }
+        .img-desc{
+            margin-top: 60px;
+            font-size: 18px;
+            line-height: 1.8;
+            background: linear-gradient(45deg,#ffc8ee,#e6b0ff,#fff8e8);
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: 1px;
+            width: 500px;
+            max-width: 100%;
+            z-index: 10;
+            text-align: center;
+            display: none;
+        }
+        .love-box{
+            margin-top: 20px;
+            display: none;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+        .heart{
+            font-size: 40px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            padding: 10px 20px;
+        }
+        .heart.active{
+            color: #ff5588;
+            transform: scale(1.2);
+        }
+        .love-text{
+            color: #fff;
+            font-size: 14px;
+            margin-top: 8px;
+            text-shadow: 0 0 3px #e6a8ff;
+        }
+        .help-tip{
+            position:fixed;
+            bottom:20px;
+            left:50%;
+            transform:translateX(-50%);
+            color:#c9b8e2;
+            font-size:13px;
+            z-index:99;
+            display:none;
+            text-align:center;
+        }
+        .star-fly{
+            position:absolute;
+            pointer-events:none;
+            font-size:24px;
+            color:#ffe89c;
+            text-shadow:0 0 8px #ffdd77;
+            animation:starFly 0.7s ease-out forwards;
+        }
+        @keyframes starFly{
+            0%{opacity:1;transform:translateY(0) scale(1);}
+            100%{opacity:0;transform:translateY(-120px) scale(0.2);}
+        }
+        .mouse-heart{
+            position:fixed;
+            pointer-events:none;
+            font-size:18px;
+            color:#ff88bb;
+            animation:heartFloat 1s ease-out forwards;
+            z-index:999;
+        }
+        @keyframes heartFloat {
+            0%{opacity:1;transform:translateY(0) scale(1);}
+            100%{opacity:0;transform:translateY(-80px) scale(0.3);}
+        }
+        .burst-star{
+            position:absolute;
+            pointer-events:none;
+            font-size:20px;
+            color:#ffdd99;
+            animation:burstAnim 0.8s ease-out forwards;
+        }
+        @keyframes burstAnim{
+            0%{opacity:1;transform:translate(0,0) scale(1);}
+            100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0.1);}
+        }
+        .firework{
+            position:fixed;
+            pointer-events:none;
+            border-radius:50%;
+            z-index:999;
+        }
+        /* 新增音乐按钮样式 */
+        .audio-btn{
+            position:fixed;
+            top:20px;
+            right:20px;
+            width:44px;
+            height:44px;
+            border-radius:50%;
+            background:rgba(255,255,255,0.15);
+            color:#fff;
+            border:1px solid rgba(255,255,255,0.3);
+            font-size:20px;
+            z-index:9999;
+            cursor:pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<canvas id="particles"></canvas>
+<!-- 新增音乐按钮 -->
+<button class="audio-btn" id="audioToggle">🔊</button>
+
+<div class="tip" id="startText">✨七夕已至<br>点击开启这份心意✨</div>
+
+<div class="card-wrap" id="cardBox" style="display:none;">
+    <div class="card-text" id="cardText"></div>
+    <div class="page-num" id="pageNum">1/13</div>
+</div>
+
+<div id="descText" class="img-desc">
+💖七 · 夕 · 快 · 乐💖<br>
+星河迢迢，鹊桥相会，又是一年七夕。<br>
+想借着这个温柔的节日，把心里话讲给你听。<br><br>
+过往我有许多做得不够好的地方，给你带去压力与困扰，我由衷向你致歉。<br>
+我明白人心需要时间慢慢靠近，信任也不是一朝一夕就可以建立。<br>
+我不会急于求成，不去强求结果，只愿保持真诚与初心，安静陪伴在你的身边。<br><br>
+世间人海万千，于我而言，你格外特别。<br>
+不必急着给出答案，时光会替我诉说心意。<br>
+愿往后岁岁，有星光，有晚风，也有我。<br>
+七夕喜乐，愿你平安欢喜，万事顺遂。
+</div>
+
+<div class="love-box" id="loveBox">
+    <div class="heart" id="heart">❤</div>
+    <div class="love-text" id="loveTip">点击爱心，收下这份七夕心意💌</div>
+</div>
+<div class="help-tip" id="helpTip">我要爱你一万年，宝宝</div>
+
+<script>
+// 不在HTML写audio，JS动态创建，彻底规避HTML解析BUG
+let bgMusic = null;
+
+const startText = document.getElementById('startText');
+const loveBox = document.getElementById('loveBox');
+const heart = document.getElementById('heart');
+const loveTip = document.getElementById('loveTip');
+const audioToggle = document.getElementById('audioToggle');
+
+let isLike = false;
+
+// 新增音乐切换逻辑
+audioToggle.onclick = function(){
+    if(!bgMusic) return;
+    if(bgMusic.paused){
+        bgMusic.play().catch(e=>{});
+        audioToggle.innerText = "🔊";
+    }else{
+        bgMusic.pause();
+        audioToggle.innerText = "🔇";
+    }
+};
+
+function playBurst(){
+    for(let i=0;i<8;i++){
+        let s = document.createElement('span');
+        s.className = 'burst-star';
+        s.innerText = '✦';
+        let angle = Math.PI*2/8*i;
+        let dist = 60;
+        s.style.setProperty('--tx',Math.cos(angle)*dist+'px');
+        s.style.setProperty('--ty',Math.sin(angle)*dist+'px');
+        heart.appendChild(s);
+        setTimeout(()=>s.remove(),800);
+    }
+}
+
+function toggleHeart(){
+    if(!isLike){
+        isLike = true;
+        heart.classList.add('active');
+        loveTip.innerText = "心意已收下 ✨";
+    }
+    playBurst();
+}
+
+heart.addEventListener('click', toggleHeart);
+heart.addEventListener('touchend',e=>{
+    e.preventDefault();
+    toggleHeart();
+},{passive:false});
+
+window.addEventListener('mousemove',e=>{
+    if(Math.random()>0.82){
+        let h = document.createElement('div');
+        h.className = 'mouse-heart';
+        h.innerText = '♥';
+        h.style.left = e.clientX+'px';
+        h.style.top = e.clientY+'px';
+        document.body.appendChild(h);
+        setTimeout(()=>h.remove(),1000);
+    }
+});
+
+function createFirework(x,y){
+    const colors = ['#ff77aa','#ffdd77','#cc99ff','#88ddff','#ffaa77'];
+    for(let i=0;i<24;i++){
+        let dot = document.createElement('div');
+        dot.className = 'firework';
+        dot.style.width = "6px";
+        dot.style.height = "6px";
+        dot.style.background = colors[Math.floor(Math.random()*colors.length)];
+        dot.style.left = x+"px";
+        dot.style.top = y+"px";
+        document.body.appendChild(dot);
+        let ang = Math.PI*2/24*i;
+        let r = 80 + Math.random()*60;
+        let tx = Math.cos(ang)*r;
+        let ty = Math.sin(ang)*r;
+        dot.animate([
+            {transform:'translate(0,0) scale(1)',opacity:1},
+            {transform:`translate(${tx}px,${ty}px) scale(0.2)`,opacity:0}
+        ],{duration:900,easing:'ease-out'});
+        setTimeout(()=>dot.remove(),900);
+    }
+}
+document.addEventListener('dblclick',e=>{
+    createFirework(e.clientX,e.clientY);
+});
+
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let w, h, particles = [];
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}
+resize();
+window.addEventListener('resize',resize);
+class Particle{
+    constructor(x,y){
+        this.x=x;this.y=y;
+        this.r=Math.random()*3+1;
+        this.alpha=1;
+        this.vx=(Math.random()-0.5)*2;
+        this.vy=(Math.random()-0.5)*2;
+    }
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(230,180,255,${this.alpha})`;
+        ctx.fill();
+    }
+    update(){
+        this.x+=this.vx;
+        this.y+=this.vy;
+        this.alpha-=0.02;
+    }
+}
+window.addEventListener('mousemove',e=>{
+    for(let i=0;i<5;i++) particles.push(new Particle(e.clientX,e.clientY));
+});
+function animate(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=particles.length-1;i>=0;i--){
+        let p=particles[i];
+        p.draw();
+        p.update();
+        if(p.alpha<=0) particles.splice(i,1);
+    }
+    requestAnimationFrame(animate);
+}
+animate();
+
+let cardBox = document.getElementById('cardBox');
+let cardText = document.getElementById('cardText');
+let desc = document.getElementById('descText');
+let pageNum = document.getElementById('pageNum');
+let helpTip = document.getElementById('helpTip');
+
+const cardList = [
+    "🌌星河万顷，只为奔赴一场相逢",
+    "💫晚风寄信，把温柔说给你听",
+    "🌙鹊桥相会，岁岁七夕，岁岁念你",
+    "✨世间万千风景，不及你眼底星光",
+    "💌不必奔赴山海，我愿意慢慢向你靠近",
+    "🌠信任需要时间，我愿意静静等待",
+    "💜不苛求结果，只愿长久陪伴",
+    "🍃过往种种遗憾，化作往后的温柔",
+    "🌟人海茫茫，遇见你便是幸运",
+    "🌷愿你日日欢喜，没有烦忧",
+    "💖星光落满人间，我的心意只朝向你",
+    "🌃七夕良夜，愿所有美好奔赴于你",
+    `<img class="page13-img" src="2.jpg" alt="第十三页照片">`
+];
+const total = cardList.length;
+let num = 0;
+let autoTimer = null;
+
+function createStar(){
+    for(let s=0;s<3;s++){
+        let star = document.createElement('span');
+        star.className = 'star-fly';
+        star.innerText = '✦';
+        star.style.left = 20 + Math.random()*60 + '%';
+        star.style.top = 20 + Math.random()*60 + '%';
+        cardBox.appendChild(star);
+        setTimeout(()=>star.remove(),700);
+    }
+}
+
+function goNext(){
+    createStar();
+    num = (num+1) % total;
+    cardText.style.opacity = 0;
+    cardText.style.transform = "scale(0.9)";
+    setTimeout(()=>{
+        cardText.innerHTML = cardList[num];
+        pageNum.innerText = `${num+1}/${total}`;
+        cardText.style.opacity = 1;
+        cardText.style.transform = "scale(1)";
+        if(num === total - 1){
+            clearInterval(autoTimer);
+        }
+    },400);
+}
+
+function goPrev(){
+    createStar();
+    num = (num - 1 + total) % total;
+    cardText.style.opacity = 0;
+    cardText.style.transform = "scale(0.9)";
+    setTimeout(()=>{
+        cardText.innerHTML = cardList[num];
+        pageNum.innerText = `${num+1}/${total}`;
+        cardText.style.opacity = 1;
+        cardText.style.transform = "scale(1)";
+    },400);
+}
+
+startText.onclick = function(){
+    this.style.display = 'none';
+    cardBox.style.display = 'flex';
+    desc.style.display = 'block';
+    loveBox.style.display = 'block';
+    pageNum.style.display = 'block';
+    helpTip.style.display = 'block';
+    cardText.innerHTML = cardList[0];
+    pageNum.innerText = `${num+1}/${total}`;
+
+    // JS动态创建音频，加载1.mp3
+    bgMusic = new Audio("1.mp3");
+    bgMusic.loop = true;
+    bgMusic.play().catch(e=>{});
+
+    autoTimer = setInterval(()=>{
+        goNext();
+    },3500);
+
+    cardBox.addEventListener('mousedown',()=> clearInterval(autoTimer));
+    cardBox.addEventListener('mouseup',()=>{
+        if(num !== total -1){
+            autoTimer = setInterval(()=>goNext(),3500);
+        }
+    });
+    cardBox.addEventListener('touchstart',()=> clearInterval(autoTimer),{passive:true});
+    cardBox.addEventListener('touchend',()=>{
+        if(num !== total -1){
+            autoTimer = setInterval(()=>goNext(),3500);
+        }
+    });
+
+    cardBox.onclick = ()=> goNext();
+
+    document.onkeydown = (e)=>{
+        if(e.key === "ArrowRight") goNext();
+        if(e.key === "ArrowLeft") goPrev();
+    };
+
+    cardBox.addEventListener('wheel',(e)=>{
+        e.preventDefault();
+        if(e.deltaY>0){
+            goNext();
+        }else{
+            goPrev();
+        }
+    },{passive:false});
+};
+</script>
+</body>
+</html>
