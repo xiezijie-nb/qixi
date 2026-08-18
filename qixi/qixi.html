@@ -195,6 +195,7 @@
             right:20px;
             z-index:9999;
             text-align:center;
+            display:none;
         }
         .audio-btn{
             width:44px;
@@ -218,7 +219,7 @@
 
 <div class="bg-layer"></div>
 <canvas id="particles"></canvas>
-<div class="audio-wrap">
+<div class="audio-wrap" id="audioWrap">
     <button class="audio-btn" id="audioToggle">🔊</button>
     <div class="audio-hint">如果没音乐请点击一下喇叭哦~</div>
 </div>
@@ -259,6 +260,7 @@ const loveBox = document.getElementById('loveBox');
 const heart = document.getElementById('heart');
 const loveTip = document.getElementById('loveTip');
 const audioToggle = document.getElementById('audioToggle');
+const audioWrap = document.getElementById('audioWrap');
 
 let isLike = false;
 let canEnter = false;
@@ -457,6 +459,7 @@ startText.onclick = function(){
     loveBox.style.display = 'block';
     pageNum.style.display = 'block';
     helpTip.style.display = 'block';
+    audioWrap.style.display = 'block';
     cardText.innerHTML = cardList[0];
     pageNum.innerText = `${num+1}/${total}`;
 
