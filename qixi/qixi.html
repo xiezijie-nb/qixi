@@ -176,18 +176,6 @@
             0%{opacity:1;transform:translateY(0) scale(1);}
             100%{opacity:0;transform:translateY(-120px) scale(0.2);}
         }
-        .mouse-heart{
-            position:fixed;
-            pointer-events:none;
-            font-size:18px;
-            color:#ff88bb;
-            animation:heartFloat 1s ease-out forwards;
-            z-index:999;
-        }
-        @keyframes heartFloat {
-            0%{opacity:1;transform:translateY(0) scale(1);}
-            100%{opacity:0;transform:translateY(-80px) scale(0.3);}
-        }
         .burst-star{
             position:absolute;
             pointer-events:none;
@@ -256,7 +244,7 @@
 <script>
 let bgMusic = null;
 let particleAnimId = null;
-let lastTouchTime = 0;
+let wxBridgeReady = false;
 
 const startText = document.getElementById('startText');
 const loveBox = document.getElementById('loveBox');
@@ -266,6 +254,11 @@ const audioToggle = document.getElementById('audioToggle');
 
 let isLike = false;
 let canEnter = false;
+
+//微信内核初始化
+document.addEventListener('WeixinJSBridgeReady', function () {
+    wxBridgeReady = true;
+}, false);
 
 const preImg = new Image();
 preImg.src = "2.jpg";
@@ -322,24 +315,24 @@ heart.addEventListener('touchend',e=>{
 
 function createFirework(x,y){
     const colors = ['#ff77aa','#ffdd77','#cc99ff','#88ddff','#ffaa77'];
-    for(let i=0;i<16;i++){
+    for(let i=0;i<12;i++){
         let dot = document.createElement('div');
         dot.className = 'firework';
-        dot.style.width = "6px";
-        dot.style.height = "6px";
+        dot.style.width = "5px";
+        dot.style.height = "5px";
         dot.style.background = colors[Math.floor(Math.random()*colors.length)];
         dot.style.left = x+"px";
         dot.style.top = y+"px";
         document.body.appendChild(dot);
-        let ang = Math.PI*2/16*i;
-        let r = 70 + Math.random()*50;
+        let ang = Math.PI*2/12*i;
+        let r = 60 + Math.random()*40;
         let tx = Math.cos(ang)*r;
         let ty = Math.sin(ang)*r;
         dot.animate([
             {transform:'translate(0,0) scale(1)',opacity:1},
             {transform:`translate(${tx}px,${ty}px) scale(0.2)`,opacity:0}
-        ],{duration:850,easing:'ease-out'});
-        setTimeout(()=>dot.remove(),850);
+        ],{duration:800,easing:'ease-out'});
+        setTimeout(()=>dot.remove(),800);
     }
 }
 document.addEventListener('dblclick',e=>{
@@ -353,35 +346,7 @@ function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerH
 resize();
 window.addEventListener('resize',resize);
 
-class Particle{
-    constructor(x,y){
-        this.x=x;this.y=y;
-        this.r=Math.random()*2+0.8;
-        this.alpha=1;
-        this.vx=(Math.random()-0.5)*1.2;
-        this.vy=(Math.random()-0.5)*1.2;
-    }
-    draw(){
-        ctx.beginPath();
-        ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
-        ctx.fillStyle=`rgba(230,180,255,${this.alpha})`;
-        ctx.fill();
-    }
-    update(){
-        this.x+=this.vx;
-        this.y+=this.vy;
-        this.alpha-=0.018;
-    }
-}
-
-//移动端降低粒子数量
-window.addEventListener('touchmove',e=>{
-    const now = Date.now();
-    if(now - lastTouchTime <180) return;
-    lastTouchTime = now;
-    const touch = e.touches[0];
-    for(let i=0;i<1;i++) particles.push(new Particle(touch.clientX,touch.clientY));
-},{passive:true});
+//删除触摸滑动生成粒子，不再监听touchmove
 
 function animate(){
     ctx.clearRect(0,0,w,h);
@@ -462,6 +427,7 @@ function goPrev(){
     },400);
 }
 
+//微信环境：必须点击后再初始化音频
 startText.onclick = function(){
     if(!canEnter) return;
     this.style.display = 'none';
@@ -473,31 +439,23 @@ startText.onclick = function(){
     cardText.innerHTML = cardList[0];
     pageNum.innerText = `${num+1}/${total}`;
 
-    // 移动端音频最佳兼容逻辑：必须放在点击回调内部
     bgMusic = new Audio("1.mp3");
     bgMusic.loop = true;
-    bgMusic.preload = "auto";
-    // 手机端技巧：点击瞬间play立刻pause，解锁音频上下文、预加载缓冲区
-    bgMusic.play().then(()=>{
-        bgMusic.pause();
-        // 短暂等待缓冲，再正式播放，解决首段爆音卡顿
-        setTimeout(()=>{
-            bgMusic.play().catch(err=>console.log("audio err",err));
-        },250);
-    }).catch(err=>{
-        console.log("audio unlock fail",err);
-    });
+
+    function wxPlayAudio(){
+        bgMusic.play().catch(()=>{});
+    }
+    //兼容微信桥接
+    if(wxBridgeReady){
+        wxPlayAudio();
+    }else{
+        document.addEventListener("WeixinJSBridgeReady",wxPlayAudio,false);
+    }
 
     autoTimer = setInterval(()=>{
         goNext();
     },3500);
 
-    cardBox.addEventListener('mousedown',()=> clearInterval(autoTimer));
-    cardBox.addEventListener('mouseup',()=>{
-        if(num !== total -1){
-            autoTimer = setInterval(()=>goNext(),3500);
-        }
-    });
     cardBox.addEventListener('touchstart',()=> clearInterval(autoTimer),{passive:true});
     cardBox.addEventListener('touchend',()=>{
         if(num !== total -1){
@@ -506,20 +464,6 @@ startText.onclick = function(){
     });
 
     cardBox.onclick = ()=> goNext();
-
-    document.onkeydown = (e)=>{
-        if(e.key === "ArrowRight") goNext();
-        if(e.key === "ArrowLeft") goPrev();
-    };
-
-    cardBox.addEventListener('wheel',(e)=>{
-        e.preventDefault();
-        if(e.deltaY>0){
-            goNext();
-        }else{
-            goPrev();
-        }
-    },{passive:false});
 };
 </script>
 </body>
