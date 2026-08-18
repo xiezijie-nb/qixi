@@ -48,19 +48,23 @@
             z-index: 1;
         }
         .tip{
-            color: #ffffff;
+            color: #888888;
             font-size: 28px;
             font-family: "Microsoft Yahei", sans-serif;
             letter-spacing: 4px;
-            cursor: pointer;
+            cursor: not-allowed;
             margin-bottom: 30px;
-            text-shadow: 0 0 8px #e6a8ff, 0 0 15px #f8c8ff;
             transition: all 0.5s ease;
             z-index: 10;
             position: relative;
             text-align: center;
         }
-        .tip:hover {
+        .tip.ready{
+            color: #ffffff;
+            cursor: pointer;
+            text-shadow: 0 0 8px #e6a8ff, 0 0 15px #f8c8ff;
+        }
+        .tip.ready:hover {
             color: #f2c0ff;
             transform: scale(1.08);
             text-shadow: 0 0 12px #e6a8ff, 0 0 22px #f8c8ff;
@@ -225,7 +229,7 @@
 <!-- 新增音乐按钮 -->
 <button class="audio-btn" id="audioToggle">🔊</button>
 
-<div class="tip" id="startText">✨七夕已至<br>点击开启这份心意✨</div>
+<div class="tip" id="startText">资源加载中…</div>
 
 <div class="card-wrap" id="cardBox" style="display:none;">
     <div class="card-text" id="cardText"></div>
@@ -253,7 +257,6 @@
 <div class="help-tip" id="helpTip">我要爱你一万年，宝宝</div>
 
 <script>
-// 不在HTML写audio，JS动态创建，彻底规避HTML解析BUG
 let bgMusic = null;
 
 const startText = document.getElementById('startText');
@@ -263,6 +266,29 @@ const loveTip = document.getElementById('loveTip');
 const audioToggle = document.getElementById('audioToggle');
 
 let isLike = false;
+let canEnter = false;
+let loadCount = 0;
+
+function checkAllLoaded(){
+    loadCount++;
+    if(loadCount >= 2){
+        canEnter = true;
+        startText.innerText = "✨七夕已至\n点击开启这份心意✨";
+        startText.classList.add("ready");
+    }
+}
+
+//预加载图片 2.jpg
+const preImg = new Image();
+preImg.src = "2.jpg";
+preImg.onload = checkAllLoaded;
+preImg.onerror = checkAllLoaded;
+
+//预加载音频 1.mp3
+const preAudio = new Audio("1.mp3");
+preAudio.preload = "auto";
+preAudio.oncanplaythrough = checkAllLoaded;
+preAudio.onerror = checkAllLoaded;
 
 // 新增音乐切换逻辑
 audioToggle.onclick = function(){
@@ -451,6 +477,7 @@ function goPrev(){
 }
 
 startText.onclick = function(){
+    if(!canEnter) return;
     this.style.display = 'none';
     cardBox.style.display = 'flex';
     desc.style.display = 'block';
