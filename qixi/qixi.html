@@ -189,10 +189,14 @@
             border-radius:50%;
             z-index:999;
         }
-        .audio-btn{
+        .audio-wrap{
             position:fixed;
             top:20px;
             right:20px;
+            z-index:9999;
+            text-align:center;
+        }
+        .audio-btn{
             width:44px;
             height:44px;
             border-radius:50%;
@@ -200,8 +204,13 @@
             color:#fff;
             border:1px solid rgba(255,255,255,0.3);
             font-size:20px;
-            z-index:9999;
             cursor:pointer;
+        }
+        .audio-hint{
+            font-size:11px;
+            color:#cccccc;
+            margin-top:4px;
+            white-space:nowrap;
         }
     </style>
 </head>
@@ -209,7 +218,10 @@
 
 <div class="bg-layer"></div>
 <canvas id="particles"></canvas>
-<button class="audio-btn" id="audioToggle">🔊</button>
+<div class="audio-wrap">
+    <button class="audio-btn" id="audioToggle">🔊</button>
+    <div class="audio-hint">如果没音乐请点击一下喇叭哦~</div>
+</div>
 
 <div class="tip" id="startText">资源加载中…</div>
 
