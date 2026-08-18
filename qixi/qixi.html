@@ -266,30 +266,22 @@ const audioToggle = document.getElementById('audioToggle');
 
 let isLike = false;
 let canEnter = false;
-let loadCount = 0;
 
-function checkAllLoaded(){
-    loadCount++;
-    if(loadCount >= 2){
-        canEnter = true;
-        startText.innerText = "✨七夕已至\n点击开启这份心意✨";
-        startText.classList.add("ready");
-    }
-}
-
-//预加载图片 2.jpg
+//只做图片预加载，音频不再预加载
 const preImg = new Image();
 preImg.src = "2.jpg";
-preImg.onload = checkAllLoaded;
-preImg.onerror = checkAllLoaded;
+preImg.onload = ()=>{
+    canEnter = true;
+    startText.innerText = "✨七夕已至\n点击开启这份心意✨";
+    startText.classList.add("ready");
+};
+preImg.onerror = ()=>{
+    canEnter = true;
+    startText.innerText = "✨七夕已至\n点击开启这份心意✨";
+    startText.classList.add("ready");
+};
 
-//预加载音频 1.mp3
-const preAudio = new Audio("1.mp3");
-preAudio.preload = "auto";
-preAudio.oncanplaythrough = checkAllLoaded;
-preAudio.onerror = checkAllLoaded;
-
-// 新增音乐切换逻辑
+// 音乐切换逻辑
 audioToggle.onclick = function(){
     if(!bgMusic) return;
     if(bgMusic.paused){
@@ -486,7 +478,7 @@ startText.onclick = function(){
     cardText.innerHTML = cardList[0];
     pageNum.innerText = `${num+1}/${total}`;
 
-    // JS动态创建音频，加载1.mp3
+    //仅在这里创建唯一音频实例
     bgMusic = new Audio("1.mp3");
     bgMusic.loop = true;
     bgMusic.play().catch(e=>{});
