@@ -100,10 +100,6 @@
             border-radius:16px;
             box-shadow:0 0 30px rgba(230,168,255,0.5);
         }
-        .card-wrap:hover .card-text{
-            transform: scale(1.03);
-            filter: drop-shadow(0 0 10px #e6a8ff);
-        }
         .page-num{
             position: absolute;
             right: 0px;
@@ -255,23 +251,32 @@ const audioToggle = document.getElementById('audioToggle');
 let isLike = false;
 let canEnter = false;
 
-//微信内核初始化
 document.addEventListener('WeixinJSBridgeReady', function () {
     wxBridgeReady = true;
 }, false);
 
+// 资源预加载：缓冲一小段即可，不等待完整文件，加快加载
+let loadCount = 0;
+function loadedOne(){
+    loadCount++;
+    if(loadCount >=2){
+        canEnter = true;
+        startText.innerText = "✨七夕已至\n点击开启这份心意✨";
+        startText.classList.add("ready");
+    }
+}
+
+//预加载图片
 const preImg = new Image();
 preImg.src = "2.jpg";
-preImg.onload = ()=>{
-    canEnter = true;
-    startText.innerText = "✨七夕已至\n点击开启这份心意✨";
-    startText.classList.add("ready");
-};
-preImg.onerror = ()=>{
-    canEnter = true;
-    startText.innerText = "✨七夕已至\n点击开启这份心意✨";
-    startText.classList.add("ready");
-};
+preImg.onload = loadedOne;
+preImg.onerror = loadedOne;
+
+//预加载音频：canplay 只需要缓冲一小段，不用全部加载完成
+const preAudio = new Audio("1.mp3");
+preAudio.preload = "auto";
+preAudio.addEventListener("canplay", loadedOne);
+preAudio.addEventListener("error", loadedOne);
 
 audioToggle.onclick = function(){
     if(!bgMusic) return;
@@ -346,8 +351,27 @@ function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerH
 resize();
 window.addEventListener('resize',resize);
 
-//删除触摸滑动生成粒子，不再监听touchmove
-
+class Particle{
+    constructor(x,y){
+        this.x=x;this.y=y;
+        this.r=Math.random()*1.5+0.6;
+        this.alpha=1;
+        this.vx=(Math.random()-0.5)*0.8;
+        this.vy=(Math.random()-0.5)*0.8;
+    }
+    draw(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(230,180,255,${this.alpha})`;
+        ctx.fill();
+    }
+    update(){
+        this.x+=this.vx;
+        this.y+=this.vy;
+        this.alpha-=0.022;
+    }
+}
+//初始页面不运行canvas动画，进入贺卡后再启动
 function animate(){
     ctx.clearRect(0,0,w,h);
     for(let i=particles.length-1;i>=0;i--){
@@ -358,7 +382,6 @@ function animate(){
     }
     particleAnimId = requestAnimationFrame(animate);
 }
-animate();
 
 let cardBox = document.getElementById('cardBox');
 let cardText = document.getElementById('cardText');
@@ -414,20 +437,6 @@ function goNext(){
     },400);
 }
 
-function goPrev(){
-    createStar();
-    num = (num - 1 + total) % total;
-    cardText.style.opacity = 0;
-    cardText.style.transform = "scale(0.9)";
-    setTimeout(()=>{
-        cardText.innerHTML = cardList[num];
-        pageNum.innerText = `${num+1}/${total}`;
-        cardText.style.opacity = 1;
-        cardText.style.transform = "scale(1)";
-    },400);
-}
-
-//微信环境：必须点击后再初始化音频
 startText.onclick = function(){
     if(!canEnter) return;
     this.style.display = 'none';
@@ -439,13 +448,13 @@ startText.onclick = function(){
     cardText.innerHTML = cardList[0];
     pageNum.innerText = `${num+1}/${total}`;
 
-    bgMusic = new Audio("1.mp3");
+    bgMusic = preAudio;
     bgMusic.loop = true;
+    animate(); //进入之后才启动canvas渲染
 
     function wxPlayAudio(){
         bgMusic.play().catch(()=>{});
     }
-    //兼容微信桥接
     if(wxBridgeReady){
         wxPlayAudio();
     }else{
